@@ -1,0 +1,38 @@
+export const DummyJobList = [
+  {
+    id: 1,
+    device_id: 2,
+    device_name: "Laptop",
+    customer_name: "Cathura Abay",
+    phone: "0788806670",
+    state: 0,
+    created_at: "2026-03-11T08:55:00",
+  },
+  {
+    id: 2,
+    device_id: 1,
+    device_name: "Desktop",
+    customer_name: "Nimal Perera",
+    phone: "0712345678",
+    state: 1,
+    created_at: "2026-03-11T08:50:00",
+  },
+  {
+    id: 3,
+    device_id: 3,
+    device_name: "Printer",
+    customer_name: "Kasun Silva",
+    phone: "0774567890",
+    state: 0,
+    created_at: "2026-03-11T08:45:00",
+  },
+  {
+    id: 4,
+    device_id: 2,
+    device_name: "Laptop",
+    customer_name: "Amila Fernando",
+    phone: "0759988776",
+    state: 2,
+    created_at: "2026-03-11T08:40:00",
+  },
+];

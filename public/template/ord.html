@@ -1,0 +1,724 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <m
+eta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Chord POS - New Order</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #1f2937;
+        }
+
+        .header {
+            height: 64px;
+            background: #0B1738;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .header h2 {
+            font-size: 20px;
+        }
+
+        .header span {
+            font-size: 14px;
+            opacity: .8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .top-bar h1 {
+            font-size: 25px;
+        }
+
+        .order-no {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 10px 16px;
+            border-radius: 8px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #1521A8;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .item-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .item-search input {
+            flex: 1;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 11px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #1521A8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f1988;
+        }
+
+        .btn-light {
+            background: #eef0f4;
+            color: #111827;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            color: #6b7280;
+            background: #f8fafc;
+            padding: 11px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 11px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .qty {
+            width: 75px;
+            padding: 7px;
+        }
+
+        .remove {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 6px 10px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            font-size: 14px;
+        }
+
+        .summary-row.total {
+            border-top: 1px solid #ddd;
+            margin-top: 8px;
+            padding-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .payment-box {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .payment-box h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .advance {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .balance {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .payment-method {
+            margin-top: 15px;
+        }
+
+        .payment-method.hidden {
+            display: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .actions button {
+            flex: 1;
+        }
+
+        @media(max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .container {
+                padding: 0 10px;
+            }
+
+            table {
+                min-width: 700px;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>K-Chord POS</h2>
+    <span>New Order</span>
+</header>
+
+<main class="container">
+
+    <div class="top-bar">
+        <h1>Receive Order</h1>
+
+        <div class="order-no">
+            Order No: <strong>ORD-000125</strong>
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <!-- LEFT -->
+        <div>
+
+            <!-- CUSTOMER -->
+            <div class="card">
+                <div class="card-title">Customer Details</div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Customer</label>
+                        <input
+                            type="text"
+                            placeholder="Search customer..."
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label>Phone</label>
+                        <input
+                            type="text"
+                            placeholder="07X XXXXXXX"
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label>Delivery Address</label>
+                        <input
+                            type="text"
+                            placeholder="Enter delivery address"
+                        >
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- ORDER ITEMS -->
+            <div class="card">
+
+                <div class="card-title">Order Items</div>
+
+                <div class="item-search">
+                    <input
+                        id="itemInput"
+                        type="text"
+                        placeholder="Search item / scan barcode..."
+                    >
+
+                    <button
+                        class="btn-primary"
+                        onclick="addItem()"
+                    >
+                        + Add Item
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Price</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="items">
+
+                            <tr>
+                                <td>Wireless Keyboard</td>
+                                <td>4,500.00</td>
+
+                                <td>
+                                    <input
+                                        class="qty"
+                                        type="number"
+                                        value="1"
+                                        min="1"
+                                    >
+                                </td>
+
+                                <td>4,500.00</td>
+
+                                <td>
+                                    <button
+                                        class="remove"
+                                        onclick="removeItem(this)"
+                                    >
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Gaming Mouse</td>
+                                <td>3,500.00</td>
+
+                                <td>
+                                    <input
+                                        class="qty"
+                                        type="number"
+                                        value="2"
+                                        min="1"
+                                    >
+                                </td>
+
+                                <td>7,000.00</td>
+
+                                <td>
+                                    <button
+                                        class="remove"
+                                        onclick="removeItem(this)"
+                                    >
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- ORDER DETAILS -->
+            <div class="card">
+
+                <div class="card-title">Order Details</div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Fulfillment</label>
+
+                        <select>
+                            <option>PICKUP</option>
+                            <option>DELIVERY</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Deadline</label>
+
+                        <input type="date">
+                    </div>
+
+                    <div class="field">
+                        <label>Courier</label>
+
+                        <select>
+                            <option>Select courier</option>
+                            <option>Domex</option>
+                            <option>Prompt X</option>
+                            <option>Koombiyo</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Tracking No</label>
+
+                        <input
+                            type="text"
+                            placeholder="Tracking number"
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label>Note</label>
+
+                        <textarea
+                            placeholder="Special instructions..."
+                        ></textarea>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT -->
+        <div>
+
+            <div class="card">
+
+                <div class="card-title">Order Summary</div>
+
+                <div class="summary-row">
+                    <span>Gross Total</span>
+                    <strong>11,500.00</strong>
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Discount</span>
+
+                    <input
+                        type="number"
+                        value="0"
+                        style="width:110px;text-align:right"
+                    >
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Delivery Charges</span>
+
+                    <input
+                        type="number"
+                        value="0"
+                        style="width:110px;text-align:right"
+                    >
+
+                </div>
+
+                <div class="summary-row total">
+                    <span>Net Total</span>
+                    <span>11,500.00</span>
+                </div>
+
+
+                <!-- PAYMENT -->
+                <div class="payment-box">
+
+                    <h3>Advance Payment</h3>
+
+                    <div class="field">
+
+                        <label>Advance Amount</label>
+
+                        <input
+                            id="advance"
+                            class="advance"
+                            type="number"
+                            min="0"
+                            value="0"
+                            placeholder="0.00"
+                            oninput="updatePayment()"
+                        >
+
+                    </div>
+
+
+                    <div
+                        id="paymentMethodBox"
+                        class="payment-method hidden"
+                    >
+
+                        <div class="field">
+
+                            <label>Payment Method</label>
+
+                            <select id="paymentMethod">
+
+                                <option value="CASH">
+                                    CASH
+                                </option>
+
+                                <option value="CARD">
+                                    CARD
+                                </option>
+
+                                <option value="BANK">
+                                    BANK TRANSFER
+                                </option>
+
+                                <option value="MIX">
+                                    MIX
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="balance">
+
+                        <span>Balance</span>
+
+                        <span id="balance">
+                            Rs. 11,500.00
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+                <div class="actions">
+
+                    <button class="btn-light">
+                        Cancel
+                    </button>
+
+                    <button
+                        class="btn-primary"
+                        onclick="saveOrder()"
+                    >
+                        Save Order
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script>
+
+    const netTotal = 11500;
+
+
+    function updatePayment() {
+
+        const advance =
+            Number(document.getElementById("advance").value) || 0;
+
+        const methodBox =
+            document.getElementById("paymentMethodBox");
+
+        const balance =
+            Math.max(netTotal - advance, 0);
+
+        document.getElementById("balance").innerText =
+            "Rs. " + balance.toLocaleString("en-LK", {
+                minimumFractionDigits: 2
+            });
+
+
+        // Show payment method only when
+        // customer gives an advance.
+
+        if (advance > 0) {
+
+            methodBox.classList.remove("hidden");
+
+        } else {
+
+            methodBox.classList.add("hidden");
+
+        }
+
+    }
+
+
+    function removeItem(button) {
+
+        button.closest("tr").remove();
+
+    }
+
+
+    function addItem() {
+
+        const input =
+            document.getElementById("itemInput");
+
+        if (!input.value.trim()) {
+            return;
+        }
+
+        alert(
+            "In your Next.js version this will open your item search / combobox."
+        );
+
+        input.value = "";
+
+    }
+
+
+    function saveOrder() {
+
+        const advance =
+            Number(document.getElementById("advance").value) || 0;
+
+        const method =
+            document.getElementById("paymentMethod").value;
+
+        if (advance > netTotal) {
+
+            alert("Advance cannot exceed order total.");
+
+            return;
+
+        }
+
+        if (advance > 0) {
+
+            console.log({
+                payment_type: "ADVANCE",
+                payment_method: method,
+                amount: advance
+            });
+
+        }
+
+        alert("Order saved!");
+
+    }
+
+</script>
+
+</body>
+</html>
+

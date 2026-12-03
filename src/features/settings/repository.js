@@ -1,0 +1,46 @@
+import pool from "@/lib/db";
+import { CompanyData, COMPANY_FIELDS } from "@/constant/Company";
+
+export async function getCompanySettings(db = pool) {
+  const [rows] = await db.execute(`SELECT ${COMPANY_FIELDS.map(([key,column])=>`\`${column}\` AS \`${key}\``).join(', ')} FROM mst_company WHERE id=1`);
+  return {...CompanyData, ...(rows[0] || {})};
+}
+
+export async function saveCompanySettings(data, db = pool) {
+  const columns = COMPANY_FIELDS.map(([,column])=>`\`${column}\``);
+  await db.execute(`INSERT INTO mst_company (id,${columns.join(',')}) VALUES (1,${columns.map(()=>'?').join(',')}) ON DUPLICATE KEY UPDATE ${columns.map(c=>`${c}=VALUES(${c})`).join(',')}`, COMPANY_FIELDS.map(([key])=>data[key]));
+}
+
+// Children before parents. Fixed allowlist; no user-controlled SQL identifiers.
+export const RESET_TABLES = [
+  "trn_payments", "trn_expenses", "delivery", "inv_details", "job_details",
+  "job_items", "ord_items", "inv_header", "job_header", "ord_header",
+  "adj_details", "adj_header", "grn_details", "grn_header", "stock_items_serials",
+  "stock_movements", "stock", "mst_items_bom", "mst_items", "customers",
+  "mst_suppliers", "mst_brand", "mst_category", "mst_warranty", "mst_courier",
+];
+
+export async function clearBusinessData(root, db) {
+  const deleted = {};
+  for (const table of RESET_TABLES) {
+    const [result] = await db.execute(`DELETE FROM \`${table}\``);
+    deleted[table] = result.affectedRows;
+  }
+  // Preserve the current root login, employee and designation. Keep FK checks enabled.
+  const [users] = await db.execute("DELETE FROM emp_users WHERE id<>?", [root.user_id]);
+  deleted.emp_users = users.affectedRows;
+  await db.execute("UPDATE emp_master SET created_by=?", [root.emp_id]);
+  const [employees] = await db.execute("DELETE FROM emp_master WHERE id<>?", [root.emp_id]);
+  deleted.emp_master = employees.affectedRows;
+  const [designations] = await db.execute("DELETE FROM emp_designation WHERE id<>?", [root.designation_id]);
+  deleted.emp_designation = designations.affectedRows;
+  return deleted;
+}
+
+export async function findActiveAdmin(session, db = pool, lock = false) {
+  if (!session?.user || Number(session.user.role)!==1 || !Number.isSafeInteger(Number(session.user.id))) return null;
+  const [[row]] = await db.execute(`SELECT eu.id AS user_id, eu.emp_id, eu.password, em.designation_id, ed.designation
+    FROM emp_users eu JOIN emp_master em ON em.id=eu.emp_id JOIN emp_designation ed ON ed.id=em.designation_id
+    WHERE eu.emp_id=? AND eu.username=? AND eu.role=1 AND eu.state=1 AND em.state=1 AND ed.state=1 LIMIT 1${lock?' FOR UPDATE':''}`, [session.user.id,session.user.username]);
+  return row || null;
+}

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waybill</title>
+
+    <!-- Barcode Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #e5e7eb;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #111827;
+      }
+
+      .page {
+        width: 148mm;
+        min-height: 210mm;
+        margin: 20px auto;
+        background: white;
+        padding: 10mm;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Header */
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .company {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+
+      .waybill-title {
+        text-align: right;
+      }
+
+      .waybill-title h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: 1px;
+      }
+
+      .waybill-title small {
+        color: #6b7280;
+      }
+
+      /* Address sections */
+
+      .section {
+        border: 1px solid #9ca3af;
+        margin-bottom: 10px;
+      }
+
+      .section-title {
+        background: #111827;
+        color: white;
+        padding: 6px 9px;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+
+      .address {
+        padding: 9px;
+      }
+
+      .name {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 4px;
+      }
+
+      .phone {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+      }
+
+      .address-text {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .city {
+        margin-top: 5px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
+      /* COD */
+
+      .cod {
+        border: 2px solid #111827;
+        text-align: center;
+        margin-top: 14px;
+        padding: 10px;
+      }
+
+      .cod-label {
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+
+      .cod-amount {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 4px;
+      }
+
+      /* Tracking */
+
+      .tracking {
+        margin-top: 14px;
+        border-top: 1px dashed #6b7280;
+        padding-top: 12px;
+        text-align: center;
+      }
+
+      .tracking-label {
+        font-size: 11px;
+        color: #6b7280;
+        letter-spacing: 1px;
+        font-weight: bold;
+      }
+
+      .tracking-number {
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        margin: 4px 0 8px;
+      }
+
+      .barcode {
+        width: 100%;
+        max-width: 125mm;
+        height: 35px;
+      }
+
+      /* Footer */
+
+      .footer {
+        margin-top: 12px;
+        padding-top: 8px;
+        border-top: 1px solid #d1d5db;
+        text-align: center;
+        font-size: 10px;
+        color: #6b7280;
+      }
+
+      /* Print button */
+
+      .print-container {
+        text-align: center;
+        margin: 20px;
+      }
+
+      .print-btn {
+        border: none;
+        background: #111827;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .print-btn:hover {
+        background: #374151;
+      }
+
+      /* Print */
+
+      @page {
+        size: A5 portrait;
+        margin: 0;
+      }
+
+      @media print {
+        body {
+          background: white;
+        }
+
+        .page {
+          width: 148mm;
+          min-height: 210mm;
+          margin: 0;
+          padding: 10mm;
+          box-shadow: none;
+        }
+
+        .print-container {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="print-container">
+      <button class="print-btn" onclick="window.print()">
+        🖨 Print Waybill
+      </button>
+    </div>
+
+    <div class="page">
+      <!-- Header -->
+
+      <div class="header">
+        <div class="company">K-CHORD</div>
+
+        <div class="waybill-title">
+          <h1>WAYBILL</h1>
+          <small>Delivery Document</small>
+        </div>
+      </div>
+
+      <!-- FROM -->
+
+      <div class="section">
+        <div class="section-title">FROM</div>
+
+        <div class="address">
+          <div class="name">K-Chord Pvt Ltd</div>
+
+          <div class="phone">📞 077 123 4567</div>
+
+          <div class="address-text">
+            123, Main Street,<br />
+            Colombo 03
+          </div>
+
+          <div class="city">Colombo</div>
+        </div>
+      </div>
+
+      <!-- TO -->
+
+      <div class="section">
+        <div class="section-title">TO</div>
+
+        <div class="address">
+          <div class="name">Kasun Perera</div>
+
+          <div class="phone">📞 071 987 6543</div>
+
+          <div class="address-text">
+            45/B, Temple Road,<br />
+            Nugegoda
+          </div>
+
+          <div class="city">Nugegoda</div>
+        </div>
+      </div>
+
+      <!-- COD -->
+
+      <div class="cod">
+        <div class="cod-label">CASH ON DELIVERY</div>
+
+        <div class="cod-amount">Rs. 12,500.00</div>
+      </div>
+
+      <!-- Tracking -->
+
+      <div class="tracking">
+        <div class="tracking-label">TRACKING NUMBER</div>
+
+        <div class="tracking-number">Y56ZAD6LLY2UCQA</div>
+
+        <svg id="barcode" class="barcode"></svg>
+      </div>
+
+      <!-- Footer -->
+
+      <div class="footer">
+        Please keep this waybill until the delivery is completed.
+      </div>
+    </div>
+
+    <script>
+      JsBarcode("#barcode", "Y56ZAD6LLY2UCQA", {
+        format: "CODE128",
+        displayValue: false,
+        height: 45,
+        width: 2,
+        margin: 5,
+      });
+    </script>
+  </body>
+</html>
