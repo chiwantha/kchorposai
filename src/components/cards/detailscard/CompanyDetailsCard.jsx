@@ -13,6 +13,7 @@ const CompanyDetailsCard = () => {
       >
         <Image
           src={CompanyData.logo || `/app/logo.png`}
+          unoptimized
           alt="logo.png"
           sizes="33vw"
           loading="eager"

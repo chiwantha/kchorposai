@@ -28,13 +28,14 @@ export const getWaybillCompany = (company = CompanyData) => ({
   contact1: company.waybillContact1 || company.contact1,
   contact2: company.waybillContact2 || company.contact2,
   footer: company.waybillFooter || "",
+  logo: company.logo || CompanyData.logo,
 });
 
 // [property, database column, label, maximum length, multiline]
 export const COMPANY_FIELDS = [
   ["name", "name", "Company Name", 150],
   ["subtitle", "subtitle", "Subtitle", 200],
-  ["logo", "logo", "Logo Path (inside public)", 250],
+  ["logo", "logo", "System / Company Logo", 250],
   ["contact1", "contact_1", "Contact Number 1", 30],
   ["contact2", "contact_2", "Contact Number 2", 30],
   ["webUrl", "web_url", "Website", 200],

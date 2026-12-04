@@ -263,7 +263,7 @@ const JobCp = ({ paymentsRes }) => {
                       customerName: `${firstName} ${lastName}`,
                       cashierName: `${userData?.user?.first_name} ${userData?.user?.last_name} `,
                       referenceNo: jobNo,
-                    }).catch((error) => alert(error.message));
+                    }).catch((error) => toast.error(error.message));
                   }}
                 >
                   <Receipt size={20} />

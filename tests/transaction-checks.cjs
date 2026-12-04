@@ -42,32 +42,33 @@ test('partial and final payments update only invoice header; retry does not add 
 test('overpayment is rejected and rolled back',async()=>{const f=paymentFixture();await assert.rejects(f.service.createCreditPayment(request('801')),/exceeds/);assert.equal(f.requests.size,0);assert.equal(f.getRollback(),1);});
 test('unpaid invoice moves to partial after first payment',async()=>{const f=paymentFixture(0);const r=await f.service.createCreditPayment(request('100'));assert.equal(r.paymentState,'PARTIAL');assert.equal(r.balance,900);});
 
-function resetFixture({designation='Root',passwordOK=true,fail=false,active=true}={}) {
+const rootSession={user:{id:1,role:1,username:'root'}};
+function resetFixture({designation='Root',username='root',passwordOK=true,fail=false,active=true}={}) {
  const calls=[];
  const db={beginTransaction:async()=>calls.push('begin'),commit:async()=>calls.push('commit'),rollback:async()=>calls.push('rollback'),release:()=>calls.push('release')};
  const service=load('src/features/settings/service.js',{
   ...errors,'@/lib/db':{getConnection:async()=>db},bcrypt:{compare:async()=>passwordOK},'@/constant/Company':{COMPANY_FIELDS:[]},
-  './repository':{getCompanySettings:async()=>({}),saveCompanySettings:async()=>{},findActiveAdmin:async()=>active?{designation,password:'mock'}:null,clearBusinessData:async()=>{calls.push('delete');if(fail)throw Error('DB error');return {inv_header:1};}}
+  './repository':{getCompanySettings:async()=>({}),saveCompanySettings:async()=>{},findActiveAdmin:async()=>active?{designation,username,password:'mock'}:null,clearBusinessData:async()=>{calls.push('delete');if(fail)throw Error('DB error');return {inv_header:1};}}
  });
  return {service,calls};
 }
 test('root reset requires confirmation and password, then commits once',async()=>{
  const f=resetFixture();
- await assert.rejects(f.service.resetDatabase({}, {confirmation:'no',password:'x'}),/Type RESET/);
+ await assert.rejects(f.service.resetDatabase(rootSession, {confirmation:'no',password:'x'}),/Type RESET/);
  assert.equal(f.calls.length,0);
- const r=await f.service.resetDatabase({}, {confirmation:'RESET',password:'x'});
+ const r=await f.service.resetDatabase(rootSession, {confirmation:'RESET',password:'x'});
  assert.equal(r.success,true);assert.deepEqual(f.calls,['begin','delete','commit','release']);
 });
 test('reset denies non-root, inactive users and bad passwords before deletion',async()=>{
- for(const options of [{designation:'Admin'},{active:false},{passwordOK:false}]){
+ for(const options of [{username:'manager',designation:'Root'},{username:'ROOT'},{active:false},{passwordOK:false}]){
   const f=resetFixture(options);
-  await assert.rejects(f.service.resetDatabase({}, {confirmation:'RESET',password:'x'}));
+  await assert.rejects(f.service.resetDatabase(rootSession, {confirmation:'RESET',password:'x'}));
   assert.deepEqual(f.calls,['begin','rollback','release']);
  }
 });
 test('failed reset rolls back the transaction',async()=>{
  const f=resetFixture({fail:true});
- await assert.rejects(f.service.resetDatabase({}, {confirmation:'RESET',password:'x'}),/DB error/);
+ await assert.rejects(f.service.resetDatabase(rootSession, {confirmation:'RESET',password:'x'}),/DB error/);
  assert.deepEqual(f.calls,['begin','delete','rollback','release']);
 });
 
@@ -76,4 +77,37 @@ test('payment calculations preserve database four-decimal precision',()=>{
  assert.equal(ledger.invoiceLedger('10.0001','10').paymentState,'PARTIAL');
  assert.equal(ledger.invoiceLedger('0.3',0.1+0.2).paymentState,'PAID');
  assert.equal(ledger.invoiceLedger('0.0000','0.0000').paymentState,'PAID');
+});
+
+test('root username is independent of designation, and other sessions cannot reset',async()=>{
+ const f=resetFixture({designation:'Admin'});
+ assert.equal((await f.service.loadSettings(rootSession)).canReset,true);
+ const other={user:{id:1,role:1,username:'manager'}};
+ assert.equal((await f.service.loadSettings(other)).canReset,false);
+ await assert.rejects(f.service.resetDatabase(other,{confirmation:'RESET',password:'x'}),/root username/);
+ assert.ok(!f.calls.includes('delete'));
+});
+test('inactive settings account returns a displayable error instead of throwing',async()=>{
+ const r=await resetFixture({active:false}).service.loadSettings(rootSession);
+ assert.match(r.error,/Administrator access required/);assert.equal(r.canReset,false);
+});
+test('logo upload is authorized, stored path returned and removal restores default',async()=>{
+ let saved, uploaded=0;
+ const fields=[['name','name','Company Name',150],['logo','logo','Logo',250]];
+ const service=load('src/features/settings/service.js',{
+  ...errors,'@/lib/db':{},bcrypt:{},'@/constant/Company':{COMPANY_FIELDS:fields,CompanyData:{logo:'/app/kchord.png'}},
+  './repository':{getCompanySettings:async()=>({logo:'/app/kchord.png'}),saveCompanySettings:async x=>{saved=x},findActiveAdmin:async s=>s?.user?.role===1?{username:s.user.username}:null}
+ });
+ const file={};const upload=async f=>{assert.equal(f,file);uploaded++;return '/api/company/logo/test.png';};
+ await assert.rejects(service.updateSettings({}, {name:'Test',logo:''},file,upload),/Administrator/);assert.equal(uploaded,0);
+ let r=await service.updateSettings(rootSession,{name:'Test',logo:''},file,upload);assert.equal(r.company.logo,'/api/company/logo/test.png');assert.equal(saved.logo,r.company.logo);
+ await assert.rejects(service.updateSettings(rootSession,{name:'Test',logo:'/arbitrary/path.png'}),/upload field/);
+ r=await service.updateSettings(rootSession,{name:'Test',logo:''});assert.equal(r.company.logo,'/app/kchord.png');
+});
+test('settings repository uses employee identity, username and login account state',async()=>{
+ const repo=load('src/features/settings/repository.js',{'@/lib/db':{},'@/constant/Company':{CompanyData:{},COMPANY_FIELDS:[]}});
+ const account={user_id:9,emp_id:3,username:'root',designation:'Admin'};
+ const db={execute:async(sql,args)=>{assert.match(sql,/eu.emp_id=\? AND eu.username=\?/);assert.doesNotMatch(sql,/ed.state=1/);assert.match(sql,/eu.state=1 AND em.state=1/);assert.deepEqual(Array.from(args),[3,'root']);return [[account]];}};
+ assert.equal(await repo.findActiveAdmin({user:{id:'3',role:'1',username:'root'}},db),account);
+ assert.equal(await repo.findActiveAdmin({user:{id:3,role:1}},db),null);
 });

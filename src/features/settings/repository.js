@@ -6,6 +6,12 @@ export async function getCompanySettings(db = pool) {
   return {...CompanyData, ...(rows[0] || {})};
 }
 
+// Read-only branding must not take down layouts when settings storage is unavailable.
+export async function getCompanyDisplay() {
+  try { return await getCompanySettings(); }
+  catch (error) { console.error("Company settings unavailable:", error.code || error.message); return {...CompanyData, settingsUnavailable: true}; }
+}
+
 export async function saveCompanySettings(data, db = pool) {
   const columns = COMPANY_FIELDS.map(([,column])=>`\`${column}\``);
   await db.execute(`INSERT INTO mst_company (id,${columns.join(',')}) VALUES (1,${columns.map(()=>'?').join(',')}) ON DUPLICATE KEY UPDATE ${columns.map(c=>`${c}=VALUES(${c})`).join(',')}`, COMPANY_FIELDS.map(([key])=>data[key]));
@@ -38,9 +44,14 @@ export async function clearBusinessData(root, db) {
 }
 
 export async function findActiveAdmin(session, db = pool, lock = false) {
-  if (!session?.user || Number(session.user.role)!==1 || !Number.isSafeInteger(Number(session.user.id))) return null;
-  const [[row]] = await db.execute(`SELECT eu.id AS user_id, eu.emp_id, eu.password, em.designation_id, ed.designation
+  const user = session?.user;
+  const employeeId = Number(user?.id);
+  if (!user || Number(user.role)!==1 || !Number.isSafeInteger(employeeId) || employeeId<=0) return null;
+  // NextAuth stores the employee id, not emp_users.id. Match the login's active-account rules.
+  // An older session without a username must sign in again; never guess its account.
+  if (typeof user.username!=="string" || !user.username.trim()) return null;
+  const [[row]] = await db.execute(`SELECT eu.id AS user_id, eu.username, eu.emp_id, eu.password, em.designation_id, ed.designation
     FROM emp_users eu JOIN emp_master em ON em.id=eu.emp_id JOIN emp_designation ed ON ed.id=em.designation_id
-    WHERE eu.emp_id=? AND eu.username=? AND eu.role=1 AND eu.state=1 AND em.state=1 AND ed.state=1 LIMIT 1${lock?' FOR UPDATE':''}`, [session.user.id,session.user.username]);
+    WHERE eu.emp_id=? AND eu.username=? AND eu.role=1 AND eu.state=1 AND em.state=1 LIMIT 1${lock?' FOR UPDATE':''}`, [employeeId,user.username]);
   return row || null;
 }

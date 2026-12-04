@@ -227,6 +227,7 @@ export const handleWaybillPrint = (data) => {
       <body>
         <main class="sheet">
           <div class="content">
+          ${CompanyData.logo ? `<img src="${escapeHtml(new URL(CompanyData.logo,window.location.href).href)}" alt="Company logo" style="display:block;max-height:12mm;max-width:40mm;object-fit:contain;margin:0 auto 1mm"/>` : ""}
           <h1>${escapeHtml(CompanyData.name)}</h1>
           <span class="subtitle">${escapeHtml(CompanyData.subtitle)}</span>
 
@@ -313,6 +314,7 @@ export const handleWaybillPrint = (data) => {
     const printWindow = iframe.contentWindow;
     try {
       await printWindow.document.fonts.ready;
+      await Promise.all(Array.from(printWindow.document.images, image => image.decode().catch(()=>{})));
       printWindow.addEventListener(
         "afterprint",
         () => setTimeout(() => iframe.remove(), 0),

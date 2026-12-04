@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "react-toastify";
 import Button from "@/components/button/Button";
 import Separator from "@/components/separator/Separator";
 import { useCompany } from "@/context/CompanyContext";
@@ -69,7 +70,7 @@ const InvoicePreview = ({ invoiceData, backURL, params }) => {
           />
           <Button
             name={<Printer size={30} />}
-            click={handlePrint}
+            click={()=>CompanyData.settingsUnavailable ? toast.error("Company settings unavailable. Refresh before printing.") : handlePrint()}
             pd={`py-4 px-4 flex items-center justify-center`}
             bg={`bg-green-500 text-white hover:bg-green-600`}
             fg={`font-bold text-lg`}
@@ -97,7 +98,8 @@ const InvoicePreview = ({ invoiceData, backURL, params }) => {
               <div className="relative aspect-square w-24">
                 <Image
                   alt="logo.png"
-                  src={CompanyData.logo}
+                  src={CompanyData.logo || "/app/kchord.png"}
+                  unoptimized
                   fill
                   loading="eager"
                   className="object-contain object-center"

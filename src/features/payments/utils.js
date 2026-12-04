@@ -23,6 +23,7 @@ export const printAdvanceReceipt = async ({
   customerName = "",
   date = new Date().toISOString(),
 }) => {
+  if (company.settingsUnavailable) throw new Error("Company settings unavailable. Refresh before printing.");
   const advance = Number(amount);
 
   if (!Number.isFinite(advance) || advance <= 0) {

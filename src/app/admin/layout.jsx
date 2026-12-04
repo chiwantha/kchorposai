@@ -1,5 +1,5 @@
 import { CompanyProvider } from "@/context/CompanyContext";
-import { getCompanySettings } from "@/features/settings/repository";
+import { getCompanyDisplay } from "@/features/settings/repository";
 import Sidebar from "@/components/layout/adminsidebar/Sidebar";
 import Navbar from "@/components/layout/adminnavbar/Navbar";
 import { SidebarProvider } from "@/context/SidebarContext";
@@ -17,11 +17,11 @@ const AdminLayout = async ({ children }) => {
   const session = await auth();
 
   // console.log(session);
-  if (!session || session?.user?.role !== 1) {
+  if (!session || Number(session?.user?.role) !== 1) {
     redirect(`/auth/usr-login`);
   }
 
-  const company = await getCompanySettings();
+  const company = await getCompanyDisplay();
   return (
     <CompanyProvider company={company}>
     <div className="h-screen flex">

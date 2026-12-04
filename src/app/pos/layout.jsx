@@ -1,5 +1,5 @@
 import { CompanyProvider } from "@/context/CompanyContext";
-import { getCompanySettings } from "@/features/settings/repository";
+import { getCompanyDisplay } from "@/features/settings/repository";
 import Sidebar from "@/components/layout/possidebar/Sidebar";
 import { SidebarProvider } from "@/context/SidebarContext";
 import { auth } from "@/lib/auth";
@@ -13,11 +13,11 @@ export const dynamic = "force-dynamic";
 const ShopUserLayout = async ({ children }) => {
   const session = await auth();
   // console.log(session);
-  if (!session || (session?.user?.role !== 0 && session?.user?.role !== 1)) {
+  if (!session || ![0, 1, "0", "1"].includes(session?.user?.role)) {
     redirect("/auth/usr-login");
   }
 
-  const company = await getCompanySettings();
+  const company = await getCompanyDisplay();
   return (
     <CompanyProvider company={company}>
     <SidebarProvider>

@@ -1,4 +1,5 @@
 "use client";
+import { useCompany } from "@/context/CompanyContext";
 import Button from "@/components/button/Button";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -8,6 +9,7 @@ import { InputStyle } from "@/constant/Forms";
 import { toast } from "react-toastify";
 
 const UserLoginPage = () => {
+  const company = useCompany();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -65,6 +67,7 @@ const UserLoginPage = () => {
       </div>
       <div className="bg-white h-full flex items-center justify-center p-4 sm:p-6 text-center w-full">
         <div className="flex flex-col gap-4">
+          <Image src={company.logo || "/app/kchord.png"} width={84} height={84} alt="Company logo" unoptimized className="object-contain mx-auto"/>
           <span className="text-2xl uppercase font-bold text-gray-400">
             Welcome
           </span>

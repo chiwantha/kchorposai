@@ -1,11 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { getCompanySettings } from "@/features/settings/repository";
+import Image from "next/image";
+import { getCompanyDisplay } from "@/features/settings/repository";
 
 export const dynamic = "force-dynamic";
 
 const HomePage = async () => {
-  const CompanyData = await getCompanySettings();
+  const CompanyData = await getCompanyDisplay();
   return (
     <main className="flex min-h-screen flex-col bg-white text-slate-900">
       {/* Navigation */}
@@ -14,7 +15,7 @@ const HomePage = async () => {
           {/* K-Chord Logo */}
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B1738] text-xs font-bold text-white">
-              KC
+              <Image src={CompanyData.logo || "/app/kchord.png"} alt="Company logo" width={36} height={36} unoptimized className="object-contain"/>
             </div>
 
             <div className="leading-none">

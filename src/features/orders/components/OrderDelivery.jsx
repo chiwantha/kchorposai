@@ -147,7 +147,8 @@ const OrderDelivery = ({ deliveryData }) => {
   };
 
   const handlePrint = async () => {
-    handleWaybillPrint({
+    if (company.settingsUnavailable) { toast.error("Company settings unavailable. Refresh before printing."); return; }
+    try { handleWaybillPrint({
       company,
       customerName: `${customerfirstName} ${customerlastName || ""}`,
       customerAddress: customerAddress || "No Address",
@@ -158,7 +159,7 @@ const OrderDelivery = ({ deliveryData }) => {
       isPaid: !cod,
       codAmount: cod ? Number(balance) + Number(deliveryCharges) : "0.00",
       trackingNo: trackingNo || "KCHORDPVTLTDTR",
-    });
+    }); } catch(error) { toast.error(error.message || "Unable to print waybill"); }
   };
 
   return (

@@ -1,12 +1,13 @@
 import { auth } from "@/lib/auth";
 import { loadSettings } from "@/features/settings/service";
 import SettingsForm from "@/features/settings/components/SettingsForm";
-import { redirect } from "next/navigation";
+import SettingsError from "@/features/settings/components/SettingsError";
 
 export const dynamic = "force-dynamic";
 export default async function SettingsPage() {
-  const session = await auth();
-  if (!session || Number(session.user?.role)!==1) redirect('/auth/usr-login');
-  const settings = await loadSettings(session);
+  let settings;
+  try { settings = await loadSettings(await auth()); }
+  catch (error) { console.error("Settings page:", error.message); settings = {error:"Unable to load settings. Please try again."}; }
+  if (settings.error) return <SettingsError message={settings.error}/>;
   return <SettingsForm {...settings}/>;
 }
